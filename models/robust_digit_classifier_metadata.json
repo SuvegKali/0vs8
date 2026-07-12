@@ -1,0 +1,74 @@
+{
+    "model_info": {
+        "model_type": "RandomForest with preprocessing pipeline",
+        "pipeline_steps": [
+            "StandardScaler",
+            "SelectKBest (feature selection)",
+            "RandomForestClassifier"
+        ],
+        "input_features": 16392,
+        "selected_features": 10000,
+        "model_parameters": {
+            "n_estimators": 100,
+            "max_depth": 10,
+            "min_samples_split": 10,
+            "min_samples_leaf": 5,
+            "random_state": 42
+        }
+    },
+    "performance": {
+        "cross_validation": {
+            "mean_accuracy": 0.9974999999999999,
+            "std_accuracy": 0.004999999999999982,
+            "individual_scores": [
+                1.0,
+                0.9875,
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        "test_accuracy": 1.0,
+        "generalization_gap": 0.0
+    },
+    "preprocessing": {
+        "image_size": "128x128 pixels",
+        "steps": [
+            "1. Resize to 128x128 (INTER_CUBIC)",
+            "2. Contrast enhancement (factor: 2.0)",
+            "3. Sharpening filter",
+            "4. Gaussian blur (3x3 kernel)",
+            "5. OTSU thresholding",
+            "6. Flatten to 16,384 pixel features",
+            "7. Normalize to 0-1 range",
+            "8. Extract 8 additional features",
+            "9. StandardScaler normalization",
+            "10. SelectKBest feature selection"
+        ],
+        "additional_features": [
+            "Mean Intensity",
+            "Std Intensity",
+            "Edge Density",
+            "Centroid X",
+            "Centroid Y",
+            "Num Contours",
+            "Contour Area",
+            "Circularity"
+        ]
+    },
+    "dataset_info": {
+        "total_samples": 400,
+        "training_samples": 340,
+        "test_samples": 60,
+        "classes": [
+            "Zero (0)",
+            "Eight (8)"
+        ],
+        "class_distribution": "Balanced (200 zeros, 200 eights)"
+    },
+    "training_info": {
+        "training_date": "2025-09-23 12:36:29",
+        "python_version": "3.13",
+        "scikit_learn_version": "1.7.2"
+    }
+}
