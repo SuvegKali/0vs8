@@ -1,0 +1,7 @@
+streamlit
+streamlit-drawable-canvas
+numpy
+pillow
+opencv-python-headless
+scikit-learn==1.7.2
+matplotlib
