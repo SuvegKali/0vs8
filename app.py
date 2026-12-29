@@ -1,22 +1,13 @@
-# app_working.py
+# Handwritten Digit Classifier (0 vs 8) — Streamlit app
 import streamlit as st
 import numpy as np
 import pickle
 from PIL import Image, ImageEnhance, ImageFilter
 import cv2
-import time
-import io
-import sys
 import os
 
-# Add debug information
-st.sidebar.write(f"Python version: {sys.version}")
-st.sidebar.write(f"Working directory: {os.getcwd()}")
-
-# Try to import with better error handling
 try:
     from streamlit_drawable_canvas import st_canvas
-    st.sidebar.success("✅ streamlit-drawable-canvas imported successfully!")
 except ImportError as e:
     st.error(f"❌ Import error: {e}")
     st.stop()
@@ -66,30 +57,17 @@ class DigitClassifier:
                 "random_forest_model.pkl"
             ]
             
-            model_loaded = False
             for path in possible_paths:
                 if os.path.exists(path):
                     with open(path, 'rb') as f:
-                        model = pickle.load(f)
-                    st.sidebar.success(f"✅ Model loaded from {path}")
-                    model_loaded = True
-                    return model
-            
-            if not model_loaded:
-                st.warning("⚠️ No model file found. Using dummy model for demonstration.")
-                # Create a simple dummy model for demonstration
-                from sklearn.ensemble import RandomForestClassifier
-                from sklearn.preprocessing import StandardScaler
-                from sklearn.feature_selection import SelectKBest
-                from sklearn.pipeline import Pipeline
-                
-                # Create a simple pipeline that matches expected structure
-                dummy_model = Pipeline([
-                    ('scaler', StandardScaler()),
-                    ('selector', SelectKBest(k=10000)),
-                    ('classifier', RandomForestClassifier(n_estimators=10))
-                ])
-                return dummy_model
+                        return pickle.load(f)
+
+            # Fail loudly instead of silently predicting with an untrained model
+            st.error(
+                "❌ No trained model found (digit_classifier_model.pkl). "
+                "Train the model with machine.ipynb and place the .pkl next to app.py."
+            )
+            st.stop()
                 
         except Exception as e:
             st.error(f"❌ Error loading model: {e}")
@@ -204,15 +182,11 @@ class DigitClassifier:
                 
             features = features.reshape(1, -1)
             
-            # For dummy model, return random probabilities
-            if hasattr(self.model, 'predict_proba'):
-                probabilities = self.model.predict_proba(features)[0]
-                prediction = self.model.predict(features)[0]
-            else:
-                # Fallback for dummy model
-                prediction = np.random.randint(0, 2)
-                prob = np.random.uniform(0.7, 0.95)
-                probabilities = [1-prob, prob] if prediction == 1 else [prob, 1-prob]
+            if not hasattr(self.model, 'predict_proba'):
+                st.error("❌ Loaded model does not support predict_proba; cannot show confidence.")
+                return None, None
+            probabilities = self.model.predict_proba(features)[0]
+            prediction = self.model.predict(features)[0]
             
             return prediction, probabilities
             
@@ -267,8 +241,6 @@ def main():
             
             if has_drawing and predict_btn:
                 with st.spinner("Processing your digit..."):
-                    time.sleep(0.5)  # Simulate processing
-                    
                     # Preprocess and predict
                     features = classifier.preprocess_image(canvas_result.image_data)
                     prediction, probabilities = classifier.predict(features)
